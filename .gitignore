@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Build
+build/
+dist/
+
+# Data and generated artifacts
+datasets/
+artifacts/
+checkpoints/
+reports/
+logs/
+mlruns/
+wandb/
+
+# Model files
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Notebooks and OS
+.ipynb_checkpoints/
+.DS_Store

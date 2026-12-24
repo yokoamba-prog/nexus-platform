@@ -1,0 +1,11 @@
+[project]
+name = "NEXUS"
+version = "0.1.0"
+environment = "development"
+
+[compute]
+device = "auto"
+precision = "bf16"
+
+[storage]
+data_root_env = "NEXUS_DATA_DIR"
