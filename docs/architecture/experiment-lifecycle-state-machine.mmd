@@ -1,0 +1,51 @@
+stateDiagram-v2
+    direction LR
+
+    state "Research Project" as Project {
+        [*] --> ProjectActive
+        state "ACTIVE" as ProjectActive
+        state "ARCHIVED" as ProjectArchived
+        ProjectActive --> ProjectArchived: archive
+    }
+
+    state "Experiment" as Experiment {
+        [*] --> Draft
+        state "DRAFT" as Draft
+        state "ACTIVE" as Active
+        state "ARCHIVED" as Archived
+        Draft --> Active: activate / requires revision
+        Draft --> Archived: archive
+        Active --> Archived: archive
+    }
+
+    state "Experiment Run" as Run {
+        [*] --> CREATED
+        state "QUEUED" as QUEUED
+        state "PREPARING" as PREPARING
+        state "RUNNING" as RUNNING
+
+        state "Terminal" as Terminal {
+            state "COMPLETED" as COMPLETED
+            state "FAILED" as FAILED
+            state "CANCELLED" as CANCELLED
+            state "INTERRUPTED" as INTERRUPTED
+        }
+
+        CREATED --> QUEUED: submit
+        CREATED --> CANCELLED: cancel before scheduling
+
+        QUEUED --> PREPARING: worker accepted
+        QUEUED --> FAILED: known preparation failure
+        QUEUED --> CANCELLED: confirmed cancellation
+        QUEUED --> INTERRUPTED: execution lost
+
+        PREPARING --> RUNNING: manifest finalized
+        PREPARING --> FAILED: known preparation failure
+        PREPARING --> CANCELLED: confirmed cancellation
+        PREPARING --> INTERRUPTED: execution lost
+
+        RUNNING --> COMPLETED: successful finish
+        RUNNING --> FAILED: execution error
+        RUNNING --> CANCELLED: confirmed cancellation
+        RUNNING --> INTERRUPTED: unexpected termination
+    }
