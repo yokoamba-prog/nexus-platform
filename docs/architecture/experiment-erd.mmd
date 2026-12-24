@@ -1,0 +1,149 @@
+erDiagram
+    RESEARCH_PROJECTS ||--o{ EXPERIMENTS : contains
+    EXPERIMENTS ||--o{ EXPERIMENT_REVISIONS : versions
+    EXPERIMENTS ||--o{ EXPERIMENT_RUNS : executes
+    EXPERIMENT_REVISIONS ||--o{ EXPERIMENT_RUNS : defines
+    EXPERIMENT_RUNS ||--|| RUN_MANIFESTS : captures
+    EXPERIMENT_RUNS ||--o{ RUN_PARAMETERS : records
+    EXPERIMENT_RUNS ||--o{ RUN_METRICS : produces
+    EXPERIMENT_RUNS ||--o{ RUN_EVENTS : emits
+    EXPERIMENT_RUNS ||--o{ ARTIFACTS : generates
+    DATASETS ||--o{ DATASET_VERSIONS : versions
+    DATASET_VERSIONS ||--|{ DATASET_VERSION_FILES : contains
+    EXPERIMENT_RUNS ||--o{ RUN_DATASETS : uses
+    DATASET_VERSIONS ||--o{ RUN_DATASETS : selected
+
+    RESEARCH_PROJECTS {
+        uuid id PK
+        varchar name
+        text description
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    EXPERIMENTS {
+        uuid id PK
+        uuid project_id FK
+        varchar name
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    EXPERIMENT_REVISIONS {
+        uuid id PK
+        uuid experiment_id FK
+        integer revision_number
+        varchar name_snapshot
+        text objective
+        text hypothesis
+        text methodology
+        jsonb specification_json
+        char specification_sha256
+        timestamptz created_at
+    }
+
+    EXPERIMENT_RUNS {
+        uuid id PK
+        uuid experiment_id FK
+        uuid experiment_revision_id FK
+        integer run_number
+        varchar status
+        timestamptz created_at
+        timestamptz started_at
+        timestamptz finished_at
+    }
+
+    RUN_MANIFESTS {
+        uuid run_id PK
+        varchar source_git_sha
+        varchar source_worktree_state
+        char dependency_lock_sha256
+        char config_sha256
+        varchar python_version
+        varchar framework_version
+        varchar cuda_version
+        bigint random_seed
+        jsonb hardware_json
+        jsonb runtime_json
+        varchar reproducibility_status
+    }
+
+    RUN_PARAMETERS {
+        uuid id PK
+        uuid run_id FK
+        varchar parameter_key
+        jsonb value_json
+        varchar source
+    }
+
+    RUN_METRICS {
+        uuid id PK
+        uuid run_id FK
+        bigint sequence_number
+        varchar metric_key
+        bigint step
+        double value
+        timestamptz recorded_at
+        jsonb context_json
+    }
+
+    DATASETS {
+        uuid id PK
+        varchar name
+        text description
+        timestamptz created_at
+    }
+
+    DATASET_VERSIONS {
+        uuid id PK
+        uuid dataset_id FK
+        varchar version_label
+        char checksum_sha256
+        integer file_count
+        bigint total_size_bytes
+        jsonb metadata_json
+        timestamptz created_at
+    }
+
+    DATASET_VERSION_FILES {
+        uuid id PK
+        uuid dataset_version_id FK
+        text relative_path
+        char checksum_sha256
+        bigint size_bytes
+        varchar storage_backend
+        varchar storage_container
+        text object_key
+    }
+
+    RUN_DATASETS {
+        uuid run_id FK
+        uuid dataset_version_id FK
+        varchar role
+        jsonb mapping_json
+    }
+
+    ARTIFACTS {
+        uuid id PK
+        uuid run_id FK
+        varchar artifact_type
+        varchar name
+        varchar storage_backend
+        varchar storage_container
+        text object_key
+        char checksum_sha256
+        bigint size_bytes
+    }
+
+    RUN_EVENTS {
+        uuid id PK
+        uuid run_id FK
+        bigint sequence_number
+        varchar event_type
+        varchar from_status
+        varchar to_status
+        timestamptz occurred_at
+        jsonb payload_json
+    }
